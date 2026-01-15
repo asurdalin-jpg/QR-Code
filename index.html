@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code 產生器 (穩定版)</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+    <style>
+        :root { --p: #007bff; --s: #28a745; --bg: #f8f9fa; }
+        body { font-family: sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; width: 100%; max-width: 380px; padding: 20px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; }
+        .hidden { display: none; }
+        button { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; font-size: 16px; }
+        .btn-id { background: var(--p); }
+        .btn-re { background: var(--s); }
+        .btn-back { background: #6c757d; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        #qr-container { margin-top: 20px; padding: 15px; background: #fff; border: 1px solid #eee; display: inline-block; }
+        .json-text { font-size: 11px; color: #999; word-break: break-all; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="home">
+        <h2>QR system Demo</h2>
+        <button class="btn-id" onclick="go('id-page')">👤 User ID</button>
+        <button class="btn-re" onclick="go('re-page')">🧪 Test Kits</button>
+    </div>
+
+    <div id="id-page" class="hidden">
+        <h3>ID</h3>
+        <input type="text" id="id-val" placeholder="ID">
+        <select id="sex-val"><option>Male</option><option>Female</option><option>Undefine</option></select>
+        <input type="tel" id="tel-val" placeholder="Phone Number">
+        <button class="btn-id" onclick="genId()">Generate QR Code</button>
+        <button class="btn-back" onclick="go('home')">Back</button>
+    </div>
+
+    <div id="re-page" class="hidden">
+        <h3>Test Kits</h3>
+        <select id="name-val">
+            <option>CTnl</option>
+            <option>CK-MB</option>
+            <option>NT-proBNP</option>
+            <option>CTnT</option>
+            <option>CRP</option>
+            <option>D-dimer</option>
+
+        </select>
+        <button class="btn-re" onclick="genRe()">Generate QR Code</button>
+        <button class="btn-back" onclick="go('home')">Back</button>
+    </div>
+
+    <div id="result" class="hidden">
+        <div id="qr-container">
+            <canvas id="qr-canvas"></canvas>
+        </div>
+        <div id="debug" class="json-text"></div>
+        <button class="btn-back" onclick="go('home')">Close</button>
+    </div>
+</div>
+
+<script>
+    function go(id) {
+        ['home', 'id-page', 're-page', 'result'].forEach(p => document.getElementById(p).classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function draw(data) {
+        const str = JSON.stringify(data);
+        document.getElementById('debug').innerText = str;
+        go('result');
+
+        // 使用 QRious 庫，這是一個非常輕量且穩定的渲染器
+        new QRious({
+            element: document.getElementById('qr-canvas'),
+            value: str,
+            size: 200,
+            level: 'M'
+        });
+    }
+
+    function genId() {
+        const id = document.getElementById('id-val').value || "N/A";
+        const sex = document.getElementById('sex-val').value;
+        const phone = document.getElementById('tel-val').value || "N/A";
+        draw({ id, sex, phone });
+    }
+
+    function genRe() {
+        const name = document.getElementById('name-val').value;
+        const d = new Date();
+        const mfg = d.toISOString().slice(2,10).replace(/-/g,'');
+        const exp = (parseInt(mfg.slice(0,2))+2) + mfg.slice(2);
+        const lot = Math.random().toString(36).substring(2,4).toUpperCase();
+        draw({ name, mfg, exp, lot });
+    }
+</script>
+
+</body>
+</html>
